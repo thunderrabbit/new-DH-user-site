@@ -6,6 +6,7 @@
    Change <code>'allow_registration'</code> in <code>site_config.php</code>.</p>
 <p>Password hashing: <?= htmlspecialchars($password_hashing ?? 'not checked') ?>.</p>
 <p><a href="/admin/notifications/">Notifications</a>: <?= (int) ($due_notifications ?? 0) ?> due.</p>
+<p><a href="https://mg.robnugen.com/issues/create.php?project_id=46">Add an issue</a></p>
 <?php
 if ($has_pending_migrations) {
         echo "<h3>Pending DB Migrations</h3>";
