@@ -96,10 +96,11 @@ $is_logged_in = new \Auth\IsLoggedIn(
     new \Auth\RandomToken(),
     new \Auth\LoginThrottle($mla_database),
     new \Database\CookieRepository($mla_database),
+    $mla_request,
 );
 // Read-only: who does the remember-me cookie say this is? Credentials are
 // checked by /login/index.php alone, never here.
-$is_logged_in->resumeFromCookie($mla_request);
+$is_logged_in->resumeFromCookie();
 
 // What waits for an admin, for the menu's Admin link: pending migrations plus
 // due notifications (mg #851). The pending list is asked again here on

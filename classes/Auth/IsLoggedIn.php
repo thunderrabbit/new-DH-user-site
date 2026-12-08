@@ -21,6 +21,7 @@ class IsLoggedIn
         private readonly RandomToken $di_token,
         private readonly LoginThrottle $di_throttle,
         private readonly \Database\CookieRepository $di_cookies,
+        private readonly \Mlaphp\Request $di_request,
     ) {
     }
 
@@ -31,16 +32,16 @@ class IsLoggedIn
      * It never looks at credentials: that is attemptPasswordLogin()'s job,
      * and only the login page calls that.
      */
-    public function resumeFromCookie(\Mlaphp\Request $mla_request): void
+    public function resumeFromCookie(): void
     {
-        $cookie = $mla_request->cookie[$this->cookieName()] ?? '';
+        $cookie = $this->di_request->cookie[$this->cookieName()] ?? '';
         if (!is_string($cookie) || $cookie === '') {
             return;
         }
 
         $found_user_id = $this->getUserIdForCookieInDatabase(
             cookie: $cookie,
-            user_agent: self::serverString('HTTP_USER_AGENT')
+            user_agent: $this->serverString('HTTP_USER_AGENT')
         );
         if ($found_user_id <= 0) {
             $this->killCookie();
@@ -64,7 +65,7 @@ class IsLoggedIn
         string $username,
         #[\SensitiveParameter] string $password,
     ): LoginResult {
-        $ip_address = self::serverString('REMOTE_ADDR');
+        $ip_address = $this->serverString('REMOTE_ADDR');
         // admit() counts this attempt as a failure before anything else, so
         // parallel guesses cannot slip past the limit together.
         if (!$this->di_throttle->admit($username, $ip_address)) {
@@ -98,7 +99,7 @@ class IsLoggedIn
         // regenerate_id keeps the session data, so a CSRF token minted (or
         // fixated) before login would survive it. Drop it; the next page
         // render mints a fresh one.
-        unset($_SESSION[\Security\CSRFProtectaroo::FIELD]);
+        unset($this->di_request->session[\Security\CSRFProtectaroo::FIELD]);
         $this->setAutoLoginCookie($user_id);
         $this->who_is_logged_in = $user_id;
         $this->setUsernameOfLoggedInID($user_id);
@@ -154,10 +155,10 @@ class IsLoggedIn
         $this->di_cookies->issue(
             user_id: $user_id,
             cookie_hash: hash('sha256', $cookie),
-            ip_bin: \Auth\IPBin::ipToBinary(self::serverString('REMOTE_ADDR')),
-            user_agent_md5: md5(self::serverString('HTTP_USER_AGENT')),
+            ip_bin: \Auth\IPBin::ipToBinary($this->serverString('REMOTE_ADDR')),
+            user_agent_md5: md5($this->serverString('HTTP_USER_AGENT')),
             lifetime_seconds: $this->di_config->cookie_lifetime,
-            user_agent: self::serverString('HTTP_USER_AGENT'),
+            user_agent: $this->serverString('HTTP_USER_AGENT'),
         );
 
         $cookie_options = \Auth\CookieOptions::build($expires_ts);
@@ -285,7 +286,7 @@ class IsLoggedIn
      */
     private function presentedCookieHash(): ?string
     {
-        $presented = $_COOKIE[$this->cookieName()] ?? '';
+        $presented = $this->di_request->cookie[$this->cookieName()] ?? '';
         return is_string($presented) && $presented !== '' ? hash('sha256', $presented) : null;
     }
 
@@ -328,11 +329,11 @@ class IsLoggedIn
     }
 
     /**
-     * A $_SERVER value as a string; anything absent or odd is ''.
+     * A server value of this request as a string; anything absent or odd is ''.
      */
-    private static function serverString(string $key): string
+    private function serverString(string $key): string
     {
-        $value = $_SERVER[$key] ?? '';
+        $value = $this->di_request->server[$key] ?? '';
         return is_string($value) ? $value : '';
     }
 }
