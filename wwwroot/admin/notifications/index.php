@@ -25,6 +25,7 @@ include_once $matches[1] . '/prepend.php';
  * @var \Auth\IsLoggedIn $is_logged_in
  * @var \Security\CSRFProtectaroo $csrfProtect
  * @var int $admin_count
+ * @var \Mlaphp\Request $mla_request
  */
 
 if (!$is_logged_in->isLoggedIn() || !$is_logged_in->isAdmin()) {
@@ -41,8 +42,8 @@ $said = [
 ];
 
 // prepend.php has already rejected any POST without the CSRF token.
-if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['do'] ?? '') === 'complete') {
-    $id = $_POST['notification_id'] ?? '';
+if (($mla_request->server['REQUEST_METHOD'] ?? '') === 'POST' && ($mla_request->post['do'] ?? '') === 'complete') {
+    $id = $mla_request->post['notification_id'] ?? '';
     $id = is_string($id) && ctype_digit($id) ? (int) $id : 0;
     $done = $notifications->complete($id, $is_logged_in->loggedInID()) ? 'completed' : 'gone';
     header('Location: /admin/notifications/?done=' . $done, true, 303);
@@ -53,9 +54,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['do'] ?? '') === 'c
 $form = ['date' => '', 'message' => '', 'link' => ''];
 $refused = '';
 
-if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['do'] ?? '') === 'remind') {
+if (($mla_request->server['REQUEST_METHOD'] ?? '') === 'POST' && ($mla_request->post['do'] ?? '') === 'remind') {
     foreach (array_keys($form) as $field) {
-        $typed = $_POST[$field] ?? '';
+        $typed = $mla_request->post[$field] ?? '';
         $form[$field] = is_string($typed) ? $typed : '';
     }
     $result = $notifications->remind($form['date'], $form['message'], $form['link']);
@@ -66,7 +67,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && ($_POST['do'] ?? '') === 'r
     $refused = $result->says();
 }
 
-$done = $_GET['done'] ?? '';
+$done = $mla_request->get['done'] ?? '';
 
 $page = new \View\Template(config: $config, csrf: $csrfProtect, admin_count: $admin_count);
 $page->setTemplate("admin/notifications.tpl.php");
