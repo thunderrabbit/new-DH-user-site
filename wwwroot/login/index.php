@@ -26,7 +26,7 @@ if ($is_logged_in->isLoggedIn()) {
 // This page is the ONLY place credentials are checked. prepend.php already
 // rejected any POST without a CSRF token before we got here.
 $login_error = '';
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if (($mla_request->server['REQUEST_METHOD'] ?? '') === 'POST') {
     $username = $mla_request->post['username'] ?? '';
     $password = \Input\PasswordField::read($mla_request->post, 'pass');
 
