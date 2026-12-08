@@ -49,11 +49,13 @@ if ($config->display_errors) {
 }
 
 $mla_database = \Database\Base::getPDO($config);
+$http_host = $mla_request->server['HTTP_HOST'] ?? '';
 // Check if the database exists and is accessible
 $dbExistaroo = new \Database\DBExistaroo(
     config: $config,
     pdo: $mla_database,
     schema_path: new \Database\SchemaPath($config->app_path),
+    http_host: is_string($http_host) ? $http_host : '',
 );
 
 $errors = $dbExistaroo->checkaroo();

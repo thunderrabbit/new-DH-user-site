@@ -20,11 +20,14 @@ class DBExistaroo
      * @param \Config\Settings $config Configuration object containing DB connection details.
      * @param \PDO $pdo Native PDO database connection.
      * @param SchemaPath $schema_path Resolves migration files under db_schemas.
+     * @param string $http_host The host this request was made to, checked
+     *        against the configured domain_name.
      */
     public function __construct(
         private readonly \Config\Settings $config,
         private readonly \PDO $pdo,
         private readonly SchemaPath $schema_path,
+        private readonly string $http_host,
     ) {
     }
 
@@ -79,8 +82,7 @@ class DBExistaroo
 
     private function domainMatches(): bool
     {
-        $currentDomain = $_SERVER['HTTP_HOST'] ?? '';
-        return $currentDomain === $this->config->domain_name;
+        return $this->http_host === $this->config->domain_name;
     }
 
     /**
