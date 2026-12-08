@@ -60,7 +60,7 @@ $dbExistaroo = new \Database\DBExistaroo(
 
 $errors = $dbExistaroo->checkaroo();
 
-$uri_path = $_SERVER['REQUEST_URI'] ?? '';
+$uri_path = $mla_request->server['REQUEST_URI'] ?? '';
 
 if (
     !empty($errors)
