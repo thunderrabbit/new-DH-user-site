@@ -14,6 +14,7 @@ include_once $matches[1] . '/prepend.php';
  * @var \Security\CSRFProtectaroo $csrfProtect
  * @var int $admin_count
  * @var \Auth\IsLoggedIn $is_logged_in
+ * @var \Mlaphp\Request $mla_request
  */
 
 if (!$is_logged_in->isLoggedIn()) {
@@ -25,10 +26,10 @@ $error_message = '';
 $success_message = '';
 
 // prepend.php has already rejected any POST without the CSRF token.
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $action = $_POST['action'] ?? '';
+if (($mla_request->server['REQUEST_METHOD'] ?? '') === 'POST') {
+    $action = $mla_request->post['action'] ?? '';
     if ($action === 'revoke') {
-        $cookie_id = $_POST['cookie_id'] ?? '';
+        $cookie_id = $mla_request->post['cookie_id'] ?? '';
         if (is_string($cookie_id) && ctype_digit($cookie_id) && $is_logged_in->revokeDevice((int) $cookie_id)) {
             $success_message = "Signed that device out.";
         } else {

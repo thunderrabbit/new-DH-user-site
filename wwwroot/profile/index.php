@@ -14,6 +14,7 @@ include_once $matches[1] . '/prepend.php';
  * @var \Security\CSRFProtectaroo $csrfProtect
  * @var int $admin_count
  * @var \Auth\IsLoggedIn $is_logged_in
+ * @var \Mlaphp\Request $mla_request
  * @var \PDO $mla_database
  */
 
@@ -27,10 +28,10 @@ $error_message = '';
 $success_message = '';
 
 // Handle form submission
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $current_password = \Input\PasswordField::read($_POST, 'current_password');
-    $new_password = \Input\PasswordField::read($_POST, 'new_password');
-    $confirm_password = \Input\PasswordField::read($_POST, 'confirm_password');
+if (($mla_request->server['REQUEST_METHOD'] ?? '') === 'POST') {
+    $current_password = \Input\PasswordField::read($mla_request->post, 'current_password');
+    $new_password = \Input\PasswordField::read($mla_request->post, 'new_password');
+    $confirm_password = \Input\PasswordField::read($mla_request->post, 'confirm_password');
 
     // Validate input
     $errors = [];

@@ -49,16 +49,18 @@ if ($config->display_errors) {
 }
 
 $mla_database = \Database\Base::getPDO($config);
+$http_host = $mla_request->server['HTTP_HOST'] ?? '';
 // Check if the database exists and is accessible
 $dbExistaroo = new \Database\DBExistaroo(
     config: $config,
     pdo: $mla_database,
     schema_path: new \Database\SchemaPath($config->app_path),
+    http_host: is_string($http_host) ? $http_host : '',
 );
 
 $errors = $dbExistaroo->checkaroo();
 
-$uri_path = $_SERVER['REQUEST_URI'] ?? '';
+$uri_path = $mla_request->server['REQUEST_URI'] ?? '';
 
 if (
     !empty($errors)
@@ -96,10 +98,11 @@ $is_logged_in = new \Auth\IsLoggedIn(
     new \Auth\RandomToken(),
     new \Auth\LoginThrottle($mla_database),
     new \Database\CookieRepository($mla_database),
+    $mla_request,
 );
 // Read-only: who does the remember-me cookie say this is? Credentials are
 // checked by /login/index.php alone, never here.
-$is_logged_in->resumeFromCookie($mla_request);
+$is_logged_in->resumeFromCookie();
 
 // What waits for an admin, for the menu's Admin link: pending migrations plus
 // due notifications (mg #851). The pending list is asked again here on

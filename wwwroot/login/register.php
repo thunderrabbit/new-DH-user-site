@@ -44,11 +44,13 @@ if ($config->display_errors) {
 }
 
 $mla_database = \Database\Base::getPDO($config);
+$http_host = $mla_request->server['HTTP_HOST'] ?? '';
 // Check if the database exists and is accessible
 $dbExistaroo = new \Database\DBExistaroo(
     config: $config,
     pdo: $mla_database,
     schema_path: new \Database\SchemaPath($config->app_path),
+    http_host: is_string($http_host) ? $http_host : '',
 );
 
 $creating_admin_user = !$dbExistaroo->firstUserExistBool();
@@ -78,15 +80,15 @@ if ($registration_closed) {
     exit;
 }
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if (($mla_request->server['REQUEST_METHOD'] ?? '') === 'POST') {
     // handle form submission...
     $mla_database = \Database\Base::getPDO($config);
     // A field posted as an array (username[]=x) is treated as empty, not fed
     // to trim() or password_hash(), which would throw.
-    $username = $_POST['username'] ?? '';
+    $username = $mla_request->post['username'] ?? '';
     $username = is_string($username) ? trim($username) : '';
-    $password = \Input\PasswordField::read($_POST, 'pass');
-    $password_confirm = \Input\PasswordField::read($_POST, 'pass_verify');
+    $password = \Input\PasswordField::read($mla_request->post, 'pass');
+    $password_confirm = \Input\PasswordField::read($mla_request->post, 'pass_verify');
 
     // Validate input
     $errors = [];
@@ -113,7 +115,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Bootstrap path: the posted setup token must match the server-side file.
     // hash_equals for a constant-time compare (the token is a credential).
     if ($creating_admin_user) {
-        $setup_token = $_POST['setup_token'] ?? '';
+        $setup_token = $mla_request->post['setup_token'] ?? '';
         $setup_token = is_string($setup_token) ? trim($setup_token) : '';
         $expected    = trim((string) @file_get_contents($bootstrap_token_path));
         if ($expected === '') {
