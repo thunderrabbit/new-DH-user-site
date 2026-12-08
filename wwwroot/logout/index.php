@@ -11,12 +11,13 @@ include_once $matches[1] . '/prepend.php';
  * Set up by prepend.php.
  *
  * @var \Auth\IsLoggedIn $is_logged_in
+ * @var \Mlaphp\Request $mla_request
  */
 
 // Logging out revokes every session the user has, so it takes a POST, and
 // prepend.php has already rejected a POST without the CSRF token. A GET (a
 // link, an <img>, a redirect from another site) logs nobody out.
-if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
+if (($mla_request->server['REQUEST_METHOD'] ?? '') === 'POST') {
     $is_logged_in->logout();
 }
 header(header: "Location: /");
